@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <!-- Use the current .NET LTS. If you install .NET 8 instead, change to net8.0
+         and change the JwtBearer version below to 8.* -->
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Sotokoi.Api</RootNamespace>
+    <UserSecretsId>sotokoi-water-api</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Floating versions take the newest release in each major line.
+         After the first successful build, pin exact versions with `dotnet list package`. -->
+    <PackageReference Include="Dapper" Version="2.*" />
+    <PackageReference Include="Npgsql" Version="9.*" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.*" />
+    <PackageReference Include="BCrypt.Net-Next" Version="4.*" />
+    <PackageReference Include="QuestPDF" Version="2024.*" />
+    <PackageReference Include="ClosedXML" Version="0.*" />
+    <PackageReference Include="MailKit" Version="4.*" />
+    <PackageReference Include="Google.Cloud.Storage.V1" Version="4.*" />
+  </ItemGroup>
+
+</Project>

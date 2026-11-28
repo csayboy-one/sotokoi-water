@@ -1,0 +1,11 @@
+kabilo,compound_no,compound_name,household_head,phone,whatsapp,email,meter_serial,start_reading,connection_date,opening_balance
+Baduma,,Error Test Kunda,Good Row One,7000901,,,M-ERR-01,100,2024-01-01,0
+Westside,,Error Test Kunda,Wrong Kabilo,7000902,,,M-ERR-02,100,2024-01-01,0
+Central,,,Missing Compound,7000903,,,M-ERR-03,100,2024-01-01,0
+Forest,,Error Test Kunda,,7000904,,,M-ERR-04,100,2024-01-01,0
+Baduma,,Error Test Kunda,Negative Reading,7000905,,,M-ERR-05,-5,2024-01-01,0
+Central,,Error Test Kunda,Negative Balance,7000906,,,M-ERR-06,100,2024-01-01,-100
+Forest,,Error Test Kunda,Future Date,7000907,,,M-ERR-07,100,2030-01-01,0
+Baduma,,Error Test Kunda,Duplicate Meter A,7000908,,,M-ERR-DUP,100,2024-01-01,0
+Central,,Error Test Kunda,Duplicate Meter B,7000909,,,M-ERR-DUP,100,2024-01-01,0
+Forest,,Error Test Kunda,Good Row Two,7000910,,,M-ERR-10,100,2024-01-01,0

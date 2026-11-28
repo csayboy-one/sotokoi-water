@@ -1,0 +1,11 @@
+# .NET
+api/bin/
+api/obj/
+*.user
+# Node / Vite
+web/node_modules/
+web/dist/
+# Secrets and local files
+.env
+*.dump
+.DS_Store
