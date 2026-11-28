@@ -63,6 +63,4 @@ Step-by-step guides for each tier and for deployment are in `docs/`.
 
 ## Forgotten administrator password
 
-- **With email set up** (`.\SETUP-EMAIL.ps1`): on the login page choose *Forgot password?*; the link arrives by email.
-- **Emergency (no email needed):** on the computer that holds the database run `.\RESET-ADMIN-PASSWORD.ps1`.
-  It asks for the PostgreSQL password, so only the person looking after that computer can use it.
+Log in page > Forgot password? emails a reset link to the administrator. Connect the committee Gmail once in Administration > Email.

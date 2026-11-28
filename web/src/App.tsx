@@ -28,7 +28,11 @@ function Private({ children, admin = false }: { children: ReactNode; admin?: boo
 
 export function App() {
   const { session } = useAuth()
+  const practice = Boolean(import.meta.env.VITE_TRAINING)
+  if (practice) document.title = 'PRACTICE - ' + document.title.replace(/^PRACTICE - /, '')
   return (
+    <>
+    {practice && <div className="training-banner">PRACTICE VERSION: nothing here is real. Practise freely.</div>}
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/reset-password" element={<ResetPassword />} />
@@ -48,5 +52,6 @@ export function App() {
       <Route path="/admin" element={<Private admin><Admin /></Private>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   )
 }

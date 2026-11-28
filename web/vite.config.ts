@@ -1,8 +1,10 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, '.', '')
+  return {
   plugins: [
     react(),
     // Makes the app installable on phones and laptops, and keeps it loading with a weak signal.
@@ -31,6 +33,10 @@ export default defineConfig({
   server: {
     // During development, send /api/... to the .NET API running on this computer.
     // Change the port to the one `dotnet run` prints.
-    proxy: { '/api': 'http://localhost:5000' }
+    // The practice copy sets API_URL to its own API; the real app uses port 5000.
+    proxy: { '/api': env.API_URL || 'http://localhost:5000' },
+    // lets people open the app through a temporary practice link
+    allowedHosts: true
   }
+}
 })

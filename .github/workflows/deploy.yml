@@ -2,6 +2,7 @@
 #   1. API  -> container image -> Google Cloud Run (europe-west3, Frankfurt)
 #   2. Web  -> static files    -> Firebase Hosting (which forwards /api/** to Cloud Run)
 # Repository variables needed: GCP_PROJECT_ID, GCP_WIF_PROVIDER, GCP_SERVICE_ACCOUNT
+# (Email is set up inside the app by the administrator, so no email secret is needed here.)
 name: Deploy
 
 on:
@@ -39,8 +40,8 @@ jobs:
             --allow-unauthenticated \
             --min-instances 0 --max-instances 2 --memory 512Mi \
             --service-account "sotokoi-api@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com" \
-            --set-secrets "ConnectionStrings__Sotokoi=sotokoi-db:latest,Jwt__Key=sotokoi-jwt:latest,Smtp__Password=sotokoi-smtp:latest" \
-            --set-env-vars "Smtp__From=${{ vars.SMTP_FROM }},Backup__Bucket=${{ vars.GCP_PROJECT_ID }}-backups,App__PublicUrl=https://${{ vars.GCP_PROJECT_ID }}.web.app"
+            --set-secrets "ConnectionStrings__Sotokoi=sotokoi-db:latest,Jwt__Key=sotokoi-jwt:latest" \
+            --set-env-vars "Backup__Bucket=${{ vars.GCP_PROJECT_ID }}-backups,App__PublicUrl=https://${{ vars.GCP_PROJECT_ID }}.web.app"
 
   web:
     runs-on: ubuntu-latest
