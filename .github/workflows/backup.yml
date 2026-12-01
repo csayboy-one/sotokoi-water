@@ -16,18 +16,26 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
-      - name: Install the PostgreSQL 18 client
+      - name: Install the PostgreSQL client that matches the database
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: |
           sudo install -d /usr/share/postgresql-common/pgdg
           sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
-          sudo apt-get update -q && sudo apt-get install -y -q postgresql-client-18
+          sudo apt-get update -q
+          # a first client is used only to ask the database which version it runs
+          sudo apt-get install -y -q postgresql-client-18
+          MAJOR=$(/usr/lib/postgresql/18/bin/psql "$DATABASE_URL" -Atc "SHOW server_version_num" | cut -c1-2)
+          echo "Database major version: $MAJOR"
+          sudo apt-get install -y -q "postgresql-client-$MAJOR"
+          echo "PGBIN=/usr/lib/postgresql/$MAJOR/bin" >> "$GITHUB_ENV"
       - name: Dump the database
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: |
           FILE="sotokoi-$(date -u +%Y-%m-%d).dump"
-          /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner --dbname="$DATABASE_URL" --file="$FILE"
+          "$PGBIN/pg_dump" --format=custom --no-owner --dbname="$DATABASE_URL" --file="$FILE"
           echo "FILE=$FILE" >> "$GITHUB_ENV"
           ls -lh "$FILE"
       - uses: google-github-actions/auth@v2
