@@ -194,6 +194,13 @@ public class PeriodsController(PeriodService periods) : ControllerBase
     [HttpPost, Authorize(Roles = "admin")]
     public Task<PeriodRow> Open(OpenPeriodRequest req) => periods.OpenAsync(req);
 
+    [HttpPost("{period}/reopen"), Authorize(Roles = "admin")]
+    public async Task<IActionResult> Reopen(string period)
+    {
+        await periods.ReopenAsync(period);
+        return NoContent();
+    }
+
     [HttpPost("{period}/close"), Authorize(Roles = "admin")]
     public async Task<IActionResult> Close(string period, [FromQuery] bool force = false)
     {

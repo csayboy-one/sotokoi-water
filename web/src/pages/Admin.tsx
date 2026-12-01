@@ -58,6 +58,11 @@ function Months({ ok, fail }: Feedback) {
       fail(e)
     }
   }
+  async function reopen(period: string) {
+    try { await post(`/periods/${period}/reopen`); ok(`${monthName(period)} is open again. You can now enter its readings and payments.`); periods.reload() }
+    catch (e) { fail(e) }
+  }
+  const closedMonths = (periods.data ?? []).filter((p) => p.closedAt)
   async function openNext() {
     try { await post('/periods', { period: next }); ok(`${monthName(next)} opened for readings.`); periods.reload() }
     catch (e) { fail(e) }
@@ -71,6 +76,18 @@ function Months({ ok, fail }: Feedback) {
             <button className="btn secondary" onClick={() => close(false)}>Close {monthName(open.period)}</button></div>
         : <div className="row between wrap"><span>No month is open.</span><button className="btn" onClick={openNext}>Open {monthName(next)}</button></div>}
       <p className="muted small">Opening a month fixes its price per unit, so later rate changes never alter its bills.</p>
+      {closedMonths.length > 0 && (
+        <div className="stack">
+          <strong>Closed months</strong>
+          <p className="muted small">Closed a month by mistake, or need to enter late readings? Reopen it. Only one month can be open at a time, so close the open month first. A month cannot be reopened once a later month has readings.</p>
+          {closedMonths.map((p) => (
+            <div key={p.period} className="row between" style={{ borderTop: '1px solid #EFEBE2', paddingTop: 8 }}>
+              <span>{monthName(p.period)} · {p.tapsRead} of {p.tapsTotal} taps done</span>
+              <button className="chip-btn" onClick={() => reopen(p.period)}>Reopen</button>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

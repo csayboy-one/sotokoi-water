@@ -163,6 +163,38 @@ public class PeriodService(NpgsqlDataSource db, CurrentUser me, AuditService aud
         return await conn.QuerySingleAsync<PeriodRow>(PeriodSelect + " WHERE bp.period = @period", new { period });
     }
 
+    /// <summary>
+    /// Opens a closed month again, so late readings and bills can be entered (for example when a month was
+    /// closed by mistake). Only one month may be open at a time, and no later month may already have readings.
+    /// </summary>
+    public async Task ReopenAsync(string period)
+    {
+        period = PeriodText.Validate(period);
+        await using var conn = await db.OpenConnectionAsync();
+        await using var tx = await conn.BeginTransactionAsync();
+
+        var stillOpen = await OpenPeriodAsync(conn, tx);
+        if (stillOpen is not null)
+            throw AppException.Conflict($"Close {PeriodText.Long(stillOpen)} first. Only one month can be open at a time.");
+
+        var closedAt = await conn.ExecuteScalarAsync<DateTime?>(
+            "SELECT closed_at FROM billing_periods WHERE period = @period", new { period }, tx);
+        if (closedAt is null)
+            throw AppException.NotFound("That month does not exist or is not closed.");
+
+        var laterReadings = await conn.ExecuteScalarAsync<int>(
+            """
+            SELECT (SELECT count(*) FROM meter_readings WHERE period > @period)
+                 + (SELECT count(*) FROM reading_skips WHERE period > @period)
+            """, new { period }, tx);
+        if (laterReadings > 0)
+            throw AppException.Conflict("A later month already has readings, so this month cannot be reopened. Readings must follow the order of the months.");
+
+        await conn.ExecuteAsync("UPDATE billing_periods SET closed_at = NULL WHERE period = @period", new { period }, tx);
+        await audit.WriteAsync(conn, tx, me.Id, "update", "billing_periods", period, null, new { reopened = period });
+        await tx.CommitAsync();
+    }
+
     /// <summary>Closes a month. Without force, refuses while connected taps are still unread.</summary>
     public async Task CloseAsync(string period, bool force)
     {
